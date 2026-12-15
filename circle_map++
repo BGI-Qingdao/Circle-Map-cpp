@@ -28,6 +28,7 @@
 import os
 import sys
 import time
+import shutil
 import numpy as np
 import pysam as ps
 import datetime
@@ -36,6 +37,27 @@ import warnings
 
 pwd_config_file = os.path.realpath(__file__)
 config_tool_path = '/'.join(pwd_config_file.split('/')[:-1]) 
+
+def megadepth_path():
+    """Return the megadepth executable found on PATH, or exit with an error.
+
+    megadepth (https://github.com/ChristopherWilks/megadepth) is an external
+    dependency and is no longer bundled in thirdparty/. Install it e.g. with
+    `conda install -c bioconda megadepth`.
+    """
+    path = shutil.which("megadepth")
+    if path is None:
+        sys.stderr.write("Error: megadepth not found on PATH. "
+                         "Please install megadepth (e.g. `conda install -c bioconda megadepth`) "
+                         "and make sure it is on your PATH.\n")
+        sys.exit(1)
+    return path
+
+def run_megadepth(cmd):
+    ret = os.system(cmd)
+    if ret != 0:
+        sys.stderr.write("Error: megadepth failed (exit status %d): %s\n" % (ret, cmd))
+        sys.exit(1)
 
 ###############################################################################
 # utils
@@ -166,7 +188,7 @@ def candidate_intervals(args):
         print(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S:"),"skip candidate_intervals, use previous data\n",flush=True)   
     else:
         print(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S:"),"start candidate_intervals\n",flush=True)   
-        os.system(config_tool_path + "/thirdparty/megadepth " + ' '.join([str(i) for i in[
+        run_megadepth(megadepth_path() + " " + ' '.join([str(i) for i in[
             args.i,
             ' --coverage '			,
             ' --prefix '  			, args.directory + "/sort_candidate_bam"
@@ -213,7 +235,7 @@ def get_sbam_coverage(args):
         print(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S:"),"skip megadepth, use previous data\n",flush=True)   
     else:
         print(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S:"),"start megadepth\n",flush=True)   
-        os.system(config_tool_path + "/thirdparty/megadepth " + ' '.join([str(i) for i in[
+        run_megadepth(megadepth_path() + " " + ' '.join([str(i) for i in[
             args.sbam,
             ' --coverage '			,
             ' --prefix '  			, args.directory + "/sort_bam"
