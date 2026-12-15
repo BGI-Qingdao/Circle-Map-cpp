@@ -27,6 +27,7 @@ see https://github.com/iprada/Circle-Map and https://github.com/BGI-Qingdao/Circ
   * argparse
   * numpy
 * bedtools
+* [megadepth](https://github.com/ChristopherWilks/megadepth) (must be on your `PATH`, e.g. `conda install -c bioconda megadepth`)
   
 ## Install from conda
 ```
